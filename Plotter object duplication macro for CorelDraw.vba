@@ -64,7 +64,12 @@
             End If
         End If
     Next shp
-       
+    
+    If magShp Is Nothing Then
+        MsgBox "No CMYK magenta contour found"
+        Exit Sub
+    End If
+	
     If totalObjects > maxObjectsBeforeBitmap Then ' Too many objects, convert all of them(except the magenta outline) to a bitmap
         ' turn sr into bitmap
         Set newSr = CreateShapeRange
@@ -131,7 +136,6 @@
    
     If count90 > count0 Then
         grp.RotationAngle = 90
-        magShp.RotationAngle = 90
         ' recalculate the magenta offsets due to the new rotation
         magWidth = magShp.SizeWidth
         magHeight = magShp.SizeHeight
@@ -147,7 +151,6 @@
         verticalCount = count90vr
     Else
         grp.RotationAngle = 0
-        magShp.RotationAngle = 0
         horizontalCount = count0hz
         verticalCount = count0vr
     End If
@@ -244,7 +247,7 @@
         ' Ungroup all rows
         For Each shp In rowCopies
             If shp.Type = cdrGroupShape Then
-                shp.Ungroup
+                shp.UngroupAll
             End If
         Next shp
     End If
@@ -252,6 +255,8 @@
     ' Find all magenta elements + group them
     Dim magentaShapes As New ShapeRange
     For Each shp In pg.shapes
+        ' Condition may fail for shapes without outline
+        On Error Resume Next
         If Not shp.Outline Is Nothing Then
             If shp.Outline.Width > 0 Then
                 Dim c As Color
@@ -263,6 +268,9 @@
                 End If
             End If
         End If
+        
+        ' Turn off error handling
+        On Error GoTo 0
     Next shp
    
     Dim magentaGroup As Shape
